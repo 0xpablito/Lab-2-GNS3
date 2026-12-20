@@ -11,12 +11,14 @@ no ip domain-lookup          ! Évite les blocages en cas d'erreur de frappe
 ```
 ### Sécurisation des accès 
 ```
-enable secret es3QPih5MXP3AES   ! Mot de passe du mode privilégié (haché)
+enable secret <ENABLE_SECRET>    ! Mot de passe du mode privilégié (haché — ne jamais commiter en clair)
 service password-encryption     ! Chiffre les mots de passe visibles dans la config
+no ip http server               ! Désactive l'interface web HTTP non chiffrée
+no ip http secure-server        ! Désactive l'interface web HTTPS sur les équipements réseau
 ```
 ### Création d'un compte administrateur
 ```
-username admin privilege 15 secret es3QPih5MXP3AES
+username admin privilege 15 secret <ADMIN_SECRET>
 ```
 ### Paramètres SSH 
 ```
@@ -33,6 +35,9 @@ line console 0
 ```
 ### Configuration VTY (Accès distant)
 ```
+line aux 0
+ no exec                         ! Désactive le port auxiliaire inutilisé
+ transport input none
 line vty 0 4
  login local                     ! Authentification via la base de données locale
  transport input ssh              ! Autorise uniquement le SSH (Telnet bloqué)

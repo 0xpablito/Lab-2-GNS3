@@ -8,7 +8,7 @@ L'objectif est de franchir un cap supplémentaire en travaillant avec des images
 
 🛠️ Compétences techniques validées :
 
-* **L2 (Commutation)** : VLANs, Trunks (802.1Q), EtherChannel (LACP), Spanning-Tree (PVST+, PortFast, BPDU Guard).
+* **L2 (Commutation)** : VLANs, Trunks (802.1Q), EtherChannel (LACP), Spanning-Tree (Rapid-PVST+, Root Bridge aligné HSRP, PortFast, BPDU Guard).
 * **L3 (Routage)** : Routage Inter-VLAN (SVI), OSPF, HSRP (redondance de passerelle).
 * **Services & Sécurité** : DHCP, NAT/PAT (Overload), ACLs étendues, SSHv2, NTP.
 * **Services d'annuaire** : Active Directory Domain Services (AD DS), DNS intégré, domaine Atlas.local, gestion via PowerShell (Windows Server Core)
@@ -78,8 +78,8 @@ Segmentation VLAN, agrégation des liens de distribution (LACP) et sécurisation
 Mise en place de la redondance de la passerelle par défaut pour assurer la continuité de service des utilisateurs.
 
 - **Protocole** : HSRPv2 (protocole propriétaire Cisco) avec IP virtuelles (VIP) en `.1`. 
-- **Élection** : **SW-DIST-01** configuré en "Active" (Priority 110 + Preempt).
-- **Relais DHCP** : Activation du `ip helperaddress` pointant vers le Windows Server (192.168.20.10).
+- **Élection & Tracking** : **SW-DIST-01** configuré en "Active" (Priority 110 + Preempt + uplink tracking `Gi0/0`).
+- **Relais DHCP** : Activation du `ip helper-address` pointant vers le Windows Server (192.168.20.10).
 
 🔗 [Consulter les configs](/configs/03_hsrp.md) 🧪 [Consulter les tests](/test/03_HSRP.md)
 
