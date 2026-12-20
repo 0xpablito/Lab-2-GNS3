@@ -1,5 +1,8 @@
 # Lab-2-GNS3 — Implémentation d'une Infrastructure 3-Tier Virtualisée
 
+> ### 🚀 [Tester ce Homelab en 3D (Démo Interactive — Baie Cisco, CLI & Scénarios)](https://0xpablito.github.io/Lab-2-GNS3/)
+> Explorez la baie 12U câblée port par port, testez les 5 cas réels d'entreprise (DHCP Relay, NAT/PAT, Isolation Guest, Failover HSRP, Attaques L2 DAI/Port-Security) et ouvrez la console CLI + les configs `.cfg` de chaque équipement directement dans votre navigateur.
+
 ## 🎯 Objectifs et Démarche
 
 Ce lab réseau a été conçu et déployé dans le cadre de ma montée en compétences en infrastructure réseau d'entreprise. Il me permet de me familiariser avec GNS3 comme environnement de simulation et VMware Workstation comme hyperviseur hôte, afin de reproduire une architecture réseau proche d'un environnement de production réel.

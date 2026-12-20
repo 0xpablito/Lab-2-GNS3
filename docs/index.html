@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab-2-GNS3 · Studio 3D Interactif (atlas.local)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-DZ4HlbjQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-D3bB80QL.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Clean Top Header Bar (homelabsimulator.com style) -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="6" rx="1.5"/>
+            <rect x="3" y="11" width="18" height="6" rx="1.5"/>
+            <circle cx="7" cy="6" r="0.8" fill="currentColor"/>
+            <circle cx="7" cy="14" r="0.8" fill="currentColor"/>
+            <path d="M12 17v4M8 21h8"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Lab-2-GNS3</span>
+          <span class="brand-accent">Simulator</span>
+        </div>
+        <span class="header-sep"></span>
+        <span class="workspace-tag"><span class="ws-dot"></span>atlas.local · Cisco vIOS &amp; Windows Server</span>
+      </div>
+
+      <div class="header-actions">
+        <button class="hdr-btn hdr-soft" id="btn-toggle-sidebar">Masquer le panneau</button>
+        <button class="hdr-btn hdr-ghost" id="btn-reset">Réinitialiser</button>
+        <a class="hdr-btn hdr-primary" href="https://github.com/0xpablito/Lab-2-GNS3" target="_blank" rel="noopener">Voir sur GitHub ↗</a>
+      </div>
+    </header>
+
+    <!-- Main Split Layout: Clean White Sidebar + Bright 3D Studio Canvas -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-top">
+          <div class="sidebar-heading">
+            <h2>Tests du Homelab</h2>
+            <span class="count-pill">5 cas</span>
+          </div>
+          <div class="seg-tabs">
+            <button class="seg-tab active" data-ltab="scenarios">Cas réels</button>
+            <button class="seg-tab" data-ltab="custom">Test libre</button>
+            <button class="seg-tab" data-ltab="arch">Infos</button>
+          </div>
+        </div>
+
+        <div class="sidebar-body" id="sidebar-body">
+          <!-- TAB 1: 5 Real-World Cases -->
+          <div class="tab-pane active" id="ltab-scenarios">
+            <div class="result-card hidden" id="result-card">
+              <div class="rc-head">
+                <span class="rc-status" id="rc-status">AUTORISÉ</span>
+                <button class="rc-close" id="btn-close-result" title="Fermer">✕</button>
+              </div>
+              <div class="rc-rule" id="rc-rule"></div>
+              <ol class="rc-steps" id="rc-steps"></ol>
+            </div>
+
+            <p class="sidebar-hint">Cliquez sur une action pour simuler le flux en 3D, ou cliquez sur un appareil dans la baie pour ouvrir sa console.</p>
+            <div class="scenario-list" id="scenario-list"></div>
+          </div>
+
+          <!-- TAB 2: Custom Packet & Chaos -->
+          <div class="tab-pane" id="ltab-custom">
+            <div class="section-label">Test personnalisé Source → Cible</div>
+            <div class="form-grid">
+              <label class="field">
+                <span>Source</span>
+                <select id="sel-src"></select>
+              </label>
+              <label class="field">
+                <span>Destination</span>
+                <select id="sel-dst"></select>
+              </label>
+              <label class="field">
+                <span>Protocole</span>
+                <select id="sel-proto"></select>
+              </label>
+              <button class="navy-btn" id="btn-send-packet">▶ Lancer le test 3D</button>
+            </div>
+
+            <div class="result-card hidden" id="custom-result-card" style="margin-top:12px;">
+              <div class="rc-head">
+                <span class="rc-status" id="crc-status"></span>
+              </div>
+              <div class="rc-rule" id="crc-rule"></div>
+              <ol class="rc-steps" id="crc-steps"></ol>
+            </div>
+
+            <div class="section-label" style="margin-top:18px;">Simuler une panne matérielle</div>
+            <div class="chaos-grid" id="chaos-grid"></div>
+          </div>
+
+          <!-- TAB 3: Architecture & Troubleshooting -->
+          <div class="tab-pane" id="ltab-arch">
+            <div class="section-label">Architecture en 6 phases</div>
+            <div class="phases-list" id="phases-list"></div>
+            <div class="section-label" style="margin-top:16px;">Troubleshooting documenté</div>
+            <div class="trouble-list" id="trouble-list"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Bright 3D Studio Viewport -->
+      <main class="stage">
+        <div id="canvas-wrap"></div>
+        <div id="label-layer"></div>
+
+        <!-- Top-Left Floating View & Cable Filter Pill (homelabsimulator.com style) -->
+        <div class="stage-pill-tl">
+          <div class="mode-switch">
+            <button class="mode-btn active" data-view="rack">Baie 3D</button>
+            <button class="mode-btn" data-view="front">Face Ports</button>
+            <button class="mode-btn" data-view="topo">Topologie</button>
+          </div>
+          <span class="pill-sep"></span>
+          <div class="vlan-filters" id="vlan-bar">
+            <button class="vf-btn active" data-vlan="all">Tous</button>
+          </div>
+        </div>
+
+        <!-- Top-Right Dark Navy Live Telemetry Pill (exact signature!) -->
+        <div class="telemetry-pill" id="telemetry-pill">
+          <div class="tel-item">
+            <span class="tel-label"><span class="tel-dot"></span>En direct</span>
+            <span class="tel-val tel-teal" id="tel-hsrp">SW-DIST-01</span>
+          </div>
+          <div class="tel-item">
+            <span class="tel-label">OSPF Area 0</span>
+            <span class="tel-val" id="tel-ospf">FULL</span>
+          </div>
+          <div class="tel-item">
+            <span class="tel-label">NAT PAT</span>
+            <span class="tel-val" id="tel-nat">.122.103</span>
+          </div>
+          <div class="tel-item">
+            <span class="tel-label">Équipements</span>
+            <span class="tel-val">14 nœuds</span>
+          </div>
+        </div>
+
+        <!-- Floating White Device Inspector Card (Right side, opens on click) -->
+        <aside class="inspector hidden" id="panel-right">
+          <div class="insp-head">
+            <div>
+              <div class="insp-title-row">
+                <span class="insp-name" id="insp-name">SW-DIST-01</span>
+                <span class="insp-badge" id="insp-badge">ONLINE</span>
+              </div>
+              <div class="insp-os" id="insp-os">Cisco vIOSL2 15.2</div>
+            </div>
+            <div class="insp-head-btns">
+              <button class="mini-icon-btn" id="btn-focus-dev" title="Zoomer sur l'appareil">◎</button>
+              <button class="mini-icon-btn" id="btn-close-right" title="Fermer">✕</button>
+            </div>
+          </div>
+
+          <div class="insp-bar">
+            <div class="seg-tabs">
+              <button class="seg-tab active" data-rtab="info">Aperçu</button>
+              <button class="seg-tab" data-rtab="cli">Console CLI</button>
+              <button class="seg-tab" data-rtab="cfg" id="tab-btn-cfg">Config .cfg</button>
+            </div>
+            <button class="power-btn hidden" id="btn-power-dev">Couper</button>
+          </div>
+
+          <div class="insp-body">
+            <div class="tab-pane active" id="rtab-info">
+              <p class="insp-role" id="insp-role"></p>
+              <div class="spec-grid" id="insp-specs"></div>
+              <div class="section-label" style="margin-top:12px;">Ports &amp; Interfaces</div>
+              <div class="iface-list" id="insp-ifaces"></div>
+            </div>
+
+            <div class="tab-pane" id="rtab-cli">
+              <div class="quick-cmds" id="cli-quick"></div>
+              <div class="terminal" id="cli-output"></div>
+              <form class="cli-form" id="cli-form">
+                <span class="cli-prompt" id="cli-prompt">SW-DIST-01#</span>
+                <input type="text" id="cli-input" autocomplete="off" spellcheck="false" placeholder="show standby brief, ping 8.8.8.8..." />
+              </form>
+            </div>
+
+            <div class="tab-pane" id="rtab-cfg">
+              <div class="cfg-bar">
+                <span class="cfg-file-label" id="cfg-file-label">configs/SW-DIST-01.cfg</span>
+                <button class="mini-icon-btn" id="btn-copy-cfg">Copier</button>
+              </div>
+              <pre class="cfg-viewer" id="cfg-viewer"></pre>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Clean Popover Syslog (toggled from bottom dock, hidden by default) -->
+        <div class="syslog-popover hidden" id="syslog-box">
+          <div class="syslog-head">
+            <span>Journaux IOS &amp; événements réseau</span>
+            <button class="rc-close" id="btn-close-logs">✕</button>
+          </div>
+          <div class="syslog-body" id="syslog-body"></div>
+        </div>
+
+        <!-- Bottom-Center Floating 3D Control Dock (exact homelabsimulator.com style!) -->
+        <div class="bottom-dock">
+          <button class="dock-btn" id="btn-rot-left" title="Tourner à gauche">‹ 45°</button>
+          <button class="dock-btn" id="btn-rot-right" title="Tourner à droite">45° ›</button>
+          <span class="dock-sep"></span>
+          <button class="dock-btn" id="btn-zoom-out" title="Dézoomer">−</button>
+          <button class="dock-btn" id="btn-zoom-in" title="Zoomer">+</button>
+          <button class="dock-btn" id="btn-recenter">Recentrer</button>
+          <span class="dock-sep"></span>
+          <button class="dock-btn" id="btn-toggle-labels">Étiquettes</button>
+          <button class="dock-btn" id="btn-toggle-logs">Journaux</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+</body>
+</html>
